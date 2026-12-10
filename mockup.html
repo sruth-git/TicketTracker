@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Ticket Tracker - design preview</title>
+<style>
+:root{
+  --navy:#1b2559; --navy-2:#2a3680; --indigo:#4f46e5; --indigo-soft:#eef0ff;
+  --bg:#f3f5fb; --card:#ffffff; --line:#e1e5f0; --text:#1c2340; --muted:#66708f;
+  --ok:#15803d; --ok-bg:#dcfce7; --ok-bar:#22c55e;
+  --warn:#b45309; --warn-bg:#fef3c7; --warn-bar:#f59e0b;
+  --bad:#b91c1c; --bad-bg:#fee2e2; --bad-bar:#ef4444;
+  --done:#475569; --done-bg:#e8ecf3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(90deg,var(--navy),var(--navy-2));color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
+header .sp{flex:1}
+header label{font-size:12px;opacity:.8}
+header select{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px;font-size:13px}
+header select option{color:#1c2340}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font-size:14px;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--indigo);border-color:var(--indigo);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 48px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:4px solid var(--line)}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{color:var(--muted);font-size:12px}
+.stat.bad{border-top-color:var(--bad-bar)} .stat.bad b{color:var(--bad)}
+.stat.warn{border-top-color:var(--warn-bar)} .stat.warn b{color:var(--warn)}
+.stat.ok{border-top-color:var(--ok-bar)} .stat.ok b{color:var(--ok)}
+.stat.all{border-top-color:var(--indigo)} .stat.all b{color:var(--indigo)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 2px #1b255912}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters input,.filters select,.f input,.f select,.f textarea{border:1px solid #c9cfe3;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff;color:var(--text);font-family:inherit}
+.filters input:focus,.filters select:focus,.f input:focus,.f select:focus,.f textarea:focus{outline:3px solid #4f46e53a;border-color:var(--indigo)}
+.filters input[type=search]{flex:2;min-width:200px}
+.filters select{flex:1;min-width:120px}
+.btn{background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--indigo);border:1px solid #c9cfe3}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer} tbody tr:hover{background:var(--indigo-soft)}
+tr.s-bad td:first-child{box-shadow:inset 5px 0 var(--bad-bar)} tr.s-bad{background:#fff7f7}
+tr.s-warn td:first-child{box-shadow:inset 5px 0 var(--warn-bar)}
+tr.s-ok td:first-child{box-shadow:inset 5px 0 var(--ok-bar)}
+th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit}
+th button:hover,th[aria-sort=ascending] button,th[aria-sort=descending] button{color:var(--indigo)}
+th button:focus-visible{outline:3px solid #4f46e53a;border-radius:4px}
+th .ar::after{content:"\2195";opacity:.35}
+th[aria-sort=ascending] .ar::after{content:"\25B2";opacity:1}
+th[aria-sort=descending] .ar::after{content:"\25BC";opacity:1}
+.id{font-weight:600;color:var(--navy-2);white-space:nowrap}
+.sm{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p1{background:#dc2626;color:#fff}.p2{background:#ea580c;color:#fff}.p3{background:#2563eb;color:#fff}.p4{background:#64748b;color:#fff}
+.st-open{background:#dbeafe;color:#1e40af}.st-prog{background:#ede9fe;color:#5b21b6}.st-res{background:#ccfbf1;color:#0f766e}.st-closed{background:#e8ecf3;color:#475569}
+.sla{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+.sla.bad{background:var(--bad-bg);color:var(--bad)}.sla.warn{background:var(--warn-bg);color:var(--warn)}.sla.ok{background:var(--ok-bg);color:var(--ok)}.sla.done{background:var(--done-bg);color:var(--done)}
+.bar{height:6px;border-radius:99px;background:var(--line);margin-top:5px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:99px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:center;font-size:12px;color:var(--muted)}
+h2{margin:24px 0 10px;font-size:16px}
+.detail-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.detail-head h3{margin:2px 0 0;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.cell{background:var(--bg);border-radius:10px;padding:8px 12px}
+.cell small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.f label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.f .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+.f input,.f select,.f textarea{width:100%}
+.req{color:var(--bad)}
+.tl{border-left:3px solid var(--indigo-soft);margin:6px 0 0 6px;padding-left:16px}
+.tl div{position:relative;margin-bottom:12px}
+.tl div::before{content:"";position:absolute;left:-23px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--indigo);border:2px solid #fff}
+.tl .st::before{background:var(--ok-bar)}
+.note{background:var(--indigo-soft);border-radius:8px;padding:6px 10px;margin-top:4px;font-size:13px}
+.empty{text-align:center;padding:28px;color:var(--muted);display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>IT Ticket Tracker</h1>
+  <span class="sp"></span>
+  <label for="act">Acting as</label>
+  <select id="act"><option>Aroha Tan (Service Desk)</option><option>Wei Lim (Infrastructure)</option></select>
+</header>
+<nav aria-label="Main"><button class="on">Queue</button><button>My tickets</button><button>New ticket</button></nav>
+
+<main>
+  <section class="stats" aria-label="Queue summary">
+    <div class="stat bad"><b>1</b><span>Breached</span></div>
+    <div class="stat warn"><b>1</b><span>At risk</span></div>
+    <div class="stat ok"><b>2</b><span>On track</span></div>
+    <div class="stat all"><b>4</b><span>Active tickets</span></div>
+  </section>
+
+  <section class="card" aria-label="Ticket queue">
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search summary or ticket ID" aria-label="Search summary or ticket ID" value="">
+      <select aria-label="Status"><option>Active (Open + In Progress)</option><option>All</option><option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select>
+      <select aria-label="Priority"><option>All priorities</option></select>
+      <select aria-label="Category"><option>All categories</option></select>
+      <select aria-label="Team"><option>All teams</option></select>
+      <button class="btn ghost" id="clr">Clear</button>
+    </div>
+    <div class="tw">
+    <table>
+      <thead><tr>
+        <th aria-sort="none"><button data-key="id">ID<span class="ar"></span></button></th>
+        <th aria-sort="none"><button data-key="sum">Summary<span class="ar"></span></button></th>
+        <th aria-sort="none"><button data-key="pri">Priority<span class="ar"></span></button></th>
+        <th aria-sort="none"><button data-key="st">Status<span class="ar"></span></button></th>
+        <th aria-sort="none"><button data-key="team">Team / person<span class="ar"></span></button></th>
+        <th aria-sort="none"><button data-key="due">Due (SGT)<span class="ar"></span></button></th>
+        <th aria-sort="ascending"><button data-key="rem">SLA time left<span class="ar"></span></button></th>
+      </tr></thead>
+      <tbody id="rows">
+        <tr class="s-bad" data-rem="-72" data-pri="1" data-st="2" data-due="2026-12-11T13:00" data-team="Infrastructure"><td class="id">TKT-0007</td><td>VPN drops every 10 minutes<div class="sm">Network</div></td><td><span class="pill p1">P1 Critical</span></td><td><span class="pill st-prog">In Progress</span></td><td>Infrastructure<div class="sm">Wei Lim</div></td><td>11 Dec, 13:00</td>
+          <td><span class="sla bad">&#9888; BREACHED</span><div class="sm">1h 12m overdue</div><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i></div></td></tr>
+        <tr class="s-warn" data-rem="100" data-pri="2" data-st="1" data-due="2026-12-11T16:00" data-team="Unassigned"><td class="id">TKT-0012</td><td>Cannot connect to VPN from home<div class="sm">Access</div></td><td><span class="pill p2">P2 High</span></td><td><span class="pill st-open">Open</span></td><td class="sm">Unassigned</td><td>11 Dec, 16:00</td>
+          <td><span class="sla warn">&#9201; At risk</span><div class="sm">1h 40m left</div><div class="bar"><i style="width:21%;background:var(--warn-bar)"></i></div></td></tr>
+        <tr class="s-ok" data-rem="1145" data-pri="3" data-st="1" data-due="2026-12-12T07:00" data-team="Service Desk"><td class="id">TKT-0003</td><td>VPN client install request<div class="sm">Software</div></td><td><span class="pill p3">P3 Medium</span></td><td><span class="pill st-open">Open</span></td><td>Service Desk<div class="sm">Aroha Tan</div></td><td>12 Dec, 07:00</td>
+          <td><span class="sla ok">&#10003; On track</span><div class="sm">19h 05m left</div><div class="bar"><i style="width:79%;background:var(--ok-bar)"></i></div></td></tr>
+        <tr class="s-ok" data-rem="4080" data-pri="4" data-st="1" data-due="2026-12-14T09:00" data-team="Identity &amp; Access"><td class="id">TKT-0009</td><td>New VPN token for contractor<div class="sm">Access</div></td><td><span class="pill p4">P4 Low</span></td><td><span class="pill st-open">Open</span></td><td>Identity &amp; Access<div class="sm">Priya Nair</div></td><td>14 Dec, 09:00</td>
+          <td><span class="sla ok">&#10003; On track</span><div class="sm">2d 20h left</div><div class="bar"><i style="width:96%;background:var(--ok-bar)"></i></div></td></tr>
+        <tr class="s-done" style="opacity:.9" data-rem="999999" data-pri="3" data-st="3" data-due="2026-12-10T15:00" data-team="Service Desk"><td class="id">TKT-0005</td><td>Replace faulty keyboard<div class="sm">Hardware</div></td><td><span class="pill p3">P3 Medium</span></td><td><span class="pill st-res">Resolved</span></td><td>Service Desk<div class="sm">Jun Ito</div></td><td>10 Dec, 15:00</td>
+          <td><span class="sla done">Met SLA</span><div class="sm">Resolved 10 Dec, 11:30</div></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="empty" id="empty">No tickets match your search.</div>
+    <div class="legend">
+      <span class="sla ok">&#10003; On track</span> over 25% of time left
+      <span class="sla warn">&#9201; At risk</span> 25% or less left
+      <span class="sla bad">&#9888; BREACHED</span> past due
+      <span class="sla done">Met / Breached SLA</span> final result once resolved
+    </div>
+  </section>
+
+  <h2>Ticket detail</h2>
+  <section class="card">
+    <div class="detail-head">
+      <div><span class="id">TKT-0007</span> <span class="pill p1">P1 Critical</span> <span class="pill st-prog">In Progress</span><h3>VPN drops every 10 minutes</h3><div class="sm">Network - reported by Mei Chen</div></div>
+      <div><span class="sla bad">&#9888; BREACHED</span><div class="sm" style="text-align:right">1h 12m overdue</div></div>
+    </div>
+    <p>Since this morning the VPN disconnects roughly every 10 minutes on all Level 3 laptops. This affects the finance team and blocks month-end work.</p>
+    <div class="grid">
+      <div class="cell"><small>Created</small>11 Dec 2026, 09:00 SGT</div>
+      <div class="cell"><small>SLA target</small>4 hours</div>
+      <div class="cell"><small>SLA due</small>11 Dec 2026, 13:00 SGT</div>
+    </div>
+    <form class="f" onsubmit="return false">
+      <div class="row">
+        <div><label for="team">Team</label><select id="team"><option>Infrastructure</option></select></div>
+        <div><label for="person">Person</label><select id="person"><option>Wei Lim</option><option>Sam Ortiz</option></select></div>
+        <div><label for="status">Move to status</label><select id="status"><option>Resolved</option><option>Closed</option></select></div>
+      </div>
+      <label for="note">Note <span class="req">*</span> what was done, or why it is not resolved</label>
+      <textarea id="note" rows="2" placeholder="Replaced firmware on the gateway and monitored for 30 minutes"></textarea>
+      <p><button class="btn" type="submit">Update status</button></p>
+    </form>
+    <h2 style="margin-top:8px">Audit trail</h2>
+    <div class="tl">
+      <div class="st"><b>Status: Open to In Progress</b> <span class="sm">11 Dec, 10:45 SGT - Wei Lim</span><div class="note">Reproduced the drops, checking the gateway logs.</div></div>
+      <div><b>Assigned to Infrastructure, Wei Lim</b> <span class="sm">11 Dec, 09:20 SGT - Aroha Tan</span></div>
+      <div><b>Ticket created (P1, due 13:00 SGT)</b> <span class="sm">11 Dec, 09:00 SGT - Mei Chen</span></div>
+    </div>
+  </section>
+</main>
+<script>
+var q=document.getElementById('q'),rows=[].slice.call(document.querySelectorAll('#rows tr')),em=document.getElementById('empty');
+function f(){var t=q.value.trim().toLowerCase(),n=0;rows.forEach(function(r){var s=r.children[0].textContent+' '+r.children[1].firstChild.textContent;var m=!t||s.toLowerCase().indexOf(t)>-1;r.style.display=m?'':'none';if(m)n++});em.style.display=n?'none':'block'}
+var tb=document.getElementById('rows'),ths=[].slice.call(document.querySelectorAll('thead th')),sk='rem',sd=1;
+function key(r,k){if(k==='id')return parseInt(r.children[0].textContent.replace(/\D/g,''),10);if(k==='sum')return r.children[1].firstChild.textContent.toLowerCase();if(k==='due')return r.dataset.due;if(k==='team')return r.dataset.team.toLowerCase();return +r.dataset[k]}
+function srt(){var a=[].slice.call(tb.children);a.sort(function(x,y){var p=key(x,sk),q2=key(y,sk),c=p<q2?-1:p>q2?1:0;if(c)return c*sd;c=+x.dataset.rem-+y.dataset.rem;if(c)return c;return key(x,'id')-key(y,'id')});a.forEach(function(r){tb.appendChild(r)});ths.forEach(function(h){var on=h.querySelector('button').dataset.key===sk;h.setAttribute('aria-sort',on?(sd>0?'ascending':'descending'):'none')})}
+ths.forEach(function(h){h.querySelector('button').addEventListener('click',function(){var k=this.dataset.key;if(k===sk)sd=-sd;else{sk=k;sd=1}srt()})});
+srt();
+q.addEventListener('input',f);document.getElementById('clr').addEventListener('click',function(){q.value='';f()});
+</script>
+</body>
+</html>

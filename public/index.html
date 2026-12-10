@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Ticket Tracker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>IT Ticket Tracker</h1>
+  <span class="sp"></span>
+  <label for="actor">Acting as</label>
+  <select id="actor"></select>
+  <button type="button" class="btn ghost" id="logout" hidden>Log out</button>
+</header>
+<nav aria-label="Main">
+  <button type="button" data-view="queue" aria-current="page">Queue</button>
+  <button type="button" data-view="mine">My tickets</button>
+  <button type="button" data-view="new">New ticket</button>
+</nav>
+
+<main>
+  <div id="flash" class="okmsg" role="status" hidden></div>
+
+  <section id="view-list">
+    <div id="stats" class="stats" aria-label="Queue summary"></div>
+    <div class="card">
+      <h2 id="list-title">Support queue</h2>
+      <div class="filters" role="search">
+        <input type="search" id="f-q" placeholder="Search summary or ticket ID" aria-label="Search summary or ticket ID">
+        <select id="f-status" aria-label="Status">
+          <option value="active">Active (Open + In Progress)</option>
+          <option value="all">All statuses</option>
+          <option value="open">Open</option>
+          <option value="in progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select id="f-priority" aria-label="Priority"></select>
+        <select id="f-category" aria-label="Category"></select>
+        <select id="f-team" aria-label="Team"></select>
+        <select id="f-assignee" aria-label="Assigned person"></select>
+        <button type="button" class="btn ghost" id="f-clear">Clear</button>
+      </div>
+      <div class="sm" id="list-count" aria-live="polite"></div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th aria-sort="none"><button type="button" data-key="id">ID<span class="ar"></span></button></th>
+            <th aria-sort="none"><button type="button" data-key="summary">Summary<span class="ar"></span></button></th>
+            <th aria-sort="none"><button type="button" data-key="priority">Priority<span class="ar"></span></button></th>
+            <th aria-sort="none"><button type="button" data-key="status">Status<span class="ar"></span></button></th>
+            <th aria-sort="none"><button type="button" data-key="team">Team / person<span class="ar"></span></button></th>
+            <th aria-sort="none"><button type="button" data-key="due">Due (SGT)<span class="ar"></span></button></th>
+            <th aria-sort="ascending"><button type="button" data-key="rem">SLA time left<span class="ar"></span></button></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>No tickets match your search.</div>
+      <div class="legend" aria-label="Legend">
+        <span class="sla ok">&#10003; On track</span> over 25% of time left
+        <span class="sla warn">&#9201; At risk</span> 25% or less left
+        <span class="sla bad">&#9888; BREACHED</span> past due
+        <span class="sla met">Met / Breached SLA</span> final result once resolved
+      </div>
+    </div>
+  </section>
+
+  <section id="view-new" hidden>
+    <div class="card">
+      <h2>New ticket</h2>
+      <p class="sm">Reporting as <b id="new-actor"></b>. The SLA due date is set automatically from the priority.</p>
+      <form id="new-form" class="f" novalidate>
+        <div class="row" style="grid-template-columns:1fr">
+          <div>
+            <label for="n-summary">Summary <span class="req" aria-hidden="true">*</span></label>
+            <input id="n-summary" maxlength="120" autocomplete="off" placeholder="One line, for example: Laptop will not start" aria-describedby="e-summary">
+            <div class="err" id="e-summary" role="alert"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="n-category">Category <span class="req" aria-hidden="true">*</span></label>
+            <select id="n-category" aria-describedby="e-category"></select>
+            <div class="err" id="e-category" role="alert"></div>
+          </div>
+          <div>
+            <label for="n-priority">Priority <span class="req" aria-hidden="true">*</span></label>
+            <select id="n-priority" aria-describedby="e-priority"></select>
+            <div class="err" id="e-priority" role="alert"></div>
+          </div>
+        </div>
+        <div class="row" style="grid-template-columns:1fr">
+          <div>
+            <label for="n-description">Detailed description <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="n-description" rows="6" maxlength="5000" placeholder="What happened, what you expected, and who is affected" aria-describedby="e-description"></textarea>
+            <div class="err" id="e-description" role="alert"></div>
+          </div>
+        </div>
+        <div class="err" id="new-err" role="alert"></div>
+        <p><button class="btn" type="submit">Submit ticket</button></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="detail" class="card" hidden aria-label="Ticket detail">
+    <div id="d-head"></div>
+    <div class="sect">
+      <h2>Assignment</h2>
+      <form id="assign-form" class="f" novalidate>
+        <div class="row">
+          <div><label for="d-team">Team</label><select id="d-team"></select></div>
+          <div><label for="d-person">Person</label><select id="d-person"></select></div>
+          <div style="align-self:end"><button class="btn ghost" type="submit">Save assignment</button></div>
+        </div>
+        <div class="err" id="assign-err" role="alert"></div>
+      </form>
+    </div>
+    <div class="sect" id="status-sect">
+      <h2>Update status</h2>
+      <form id="status-form" class="f" novalidate>
+        <div class="row">
+          <div><label for="d-status">Move to status</label><select id="d-status"></select></div>
+        </div>
+        <label for="d-note">Note <span class="req" aria-hidden="true">*</span> what was done, or why it is not resolved</label>
+        <textarea id="d-note" rows="2" maxlength="1000" placeholder="Replaced firmware on the gateway and monitored for 30 minutes"></textarea>
+        <div class="err" id="status-err" role="alert"></div>
+        <p><button class="btn" type="submit">Update status</button></p>
+      </form>
+    </div>
+    <div class="sect">
+      <h2>Audit trail</h2>
+      <div class="tl" id="d-audit"></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in - IT Ticket Tracker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login .card{padding:24px}
+.login h1{margin:0 0 4px;font-size:20px;color:var(--navy)}
+.login input{width:100%;margin:4px 0 12px}
+.login label{font-size:12px;font-weight:600;color:var(--muted)}
+.login .btn{width:100%}
+</style>
+</head>
+<body>
+<main class="login">
+  <div class="card">
+    <h1>IT Ticket Tracker</h1>
+    <p class="sm">Enter the shared password to continue.</p>
+    <form id="form" novalidate>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" autofocus aria-describedby="err">
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+  </div>
+</main>
+<script>
+(function () {
+  var form = document.getElementById('form');
+  var pw = document.getElementById('pw');
+  var err = document.getElementById('err');
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    err.textContent = '';
+    pw.removeAttribute('aria-invalid');
+    if (!pw.value) { err.textContent = 'Enter the password.'; pw.setAttribute('aria-invalid', 'true'); return; }
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw.value })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || 'Could not sign in. Try again.');
+        window.location.href = '/';
+      });
+    }).catch(function (e) {
+      err.textContent = e.message;
+      pw.setAttribute('aria-invalid', 'true');
+      pw.select();
+    });
+  });
+})();
+</script>
+</body>
+</html>
