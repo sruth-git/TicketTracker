@@ -88,7 +88,7 @@ On a host that keeps a disk (Render, Railway, Fly), run `node start.js`, attach 
 - `start.js`: starts the server locally (`node start.js`)
 - `lib/server.js`: HTTP handler, routes, password check, settings
 
-There is deliberately no `server.js`, `app.js` or `index.js` in the project root. Vercel treats those names as the whole app and would run them instead of `api/index.js`.
+`vercel.json` lists the build steps explicitly (`api/index.js` as the one function, `public/` as static files). This stops Vercel from guessing an entry file, which made an earlier deploy fail with "The default export must be a function or server". Keep any `server.js`, `app.js` or `index.js` out of the project root as well.
 - `api/index.js` and `vercel.json`: Vercel entry point and routing
 - `lib/sla.js`: SLA maths, SGT formatting, sorting
 - `lib/tickets.js`: validation and ticket actions
