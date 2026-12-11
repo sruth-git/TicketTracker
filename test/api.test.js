@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startApp, HOUR, T0 } = require('../test-support/helpers');
-const { getConfig } = require('../server');
+const { getConfig } = require('../lib/server');
 
 const ids = (r) => r.body.tickets.map((t) => t.id);
 

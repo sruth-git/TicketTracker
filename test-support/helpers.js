@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { createApp } = require('../server');
+const { createApp } = require('../lib/server');
 
 const T0 = new Date('2026-12-11T01:00:00.000Z'); // 09:00 SGT
 const HOUR = 3600000;

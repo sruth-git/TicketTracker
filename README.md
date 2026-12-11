@@ -10,7 +10,7 @@ Node.js 20 or newer (built and tested on Node 24). No npm install is needed beca
 ## Run
 
 ```powershell
-$env:APP_PASSWORD = "choose-a-password"; node server.js
+$env:APP_PASSWORD = "choose-a-password"; node start.js
 ```
 
 Open http://localhost:3000 and sign in with that password. If `APP_PASSWORD` is not set, a local run is open with no sign-in (handy for development), and the console says so. A hosted run (Vercel, or `NODE_ENV=production`) refuses to serve anything until `APP_PASSWORD` is set.
@@ -41,7 +41,7 @@ npm run reset
 | `APP_PASSWORD` | none | The shared password. Required when hosted |
 | `SESSION_SECRET` | the password | Optional extra secret for signing the sign-in cookie |
 
-Example: `$env:PORT=8080; node server.js`
+Example: `$env:PORT=8080; node start.js`
 
 `GET /health` returns 200 for uptime checks (it needs no password).
 
@@ -63,7 +63,7 @@ Example: `$env:PORT=8080; node server.js`
 The page files in `public/` are served by Vercel directly, so someone without the password can load the empty page shell. They cannot see or change any tickets, because every data call needs the password.
 
 ## Hosting elsewhere
-On a host that keeps a disk (Render, Railway, Fly), run `node server.js`, attach a persistent volume, and point `DATA_FILE` at it. Run a single instance only, because the JSON file isn't shared between instances.
+On a host that keeps a disk (Render, Railway, Fly), run `node start.js`, attach a persistent volume, and point `DATA_FILE` at it. Run a single instance only, because the JSON file isn't shared between instances.
 
 ## How it works
 - SLA targets (elapsed time from creation): P1 4h, P2 8h, P3 24h, P4 72h. The due time is shown read-only.
@@ -85,7 +85,10 @@ On a host that keeps a disk (Render, Railway, Fly), run `node server.js`, attach
 | `POST /api/tickets/TKT-0001/assign` | Body: `actor`, `team`, `assignee` |
 
 ## Files
-- `server.js`: HTTP handler, routes, password check, settings
+- `start.js`: starts the server locally (`node start.js`)
+- `lib/server.js`: HTTP handler, routes, password check, settings
+
+There is deliberately no `server.js`, `app.js` or `index.js` in the project root. Vercel treats those names as the whole app and would run them instead of `api/index.js`.
 - `api/index.js` and `vercel.json`: Vercel entry point and routing
 - `lib/sla.js`: SLA maths, SGT formatting, sorting
 - `lib/tickets.js`: validation and ticket actions

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createApp } = require('../server');
+const { createApp } = require('../lib/server');
 const { tempFile } = require('../test-support/helpers');
 
 async function start(opts) {

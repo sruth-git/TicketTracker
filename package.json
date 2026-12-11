@@ -3,9 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "Simple IT ticket tracker with priority and SLA (MVP)",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node start.js",
     "test": "node --test",
     "reset": "node -e \"require('fs').rmSync('data/db.json',{force:true})\""
   },

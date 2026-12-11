@@ -9,7 +9,7 @@ Act as a pragmatic full-stack developer. This is a quick MVP, so prefer the smal
 - Node.js only (v24 is installed). Zero npm dependencies unless you can justify one in a single sentence.
 - Data lives in one JSON file, `data/db.json`, created and seeded on first run.
 - Frontend: plain HTML, CSS and JavaScript served by the same Node process. No build step.
-- One command to start (`node server.js`) and one to test (`node --test`).
+- One command to start (`node start.js`) and one to test (`node --test`).
 - It will be hosted as a web app: read `PORT`, `HOST` and `DATA_FILE` from the environment, use relative URLs, and add `GET /health`. See "Hosting" in the context.
 - Visual design: follow `mockup.html` (layout, palette, summary tiles, badges, pills, detail page). Reuse its CSS variables and styles in `public/`. See "Visual design" in the context.
 - Security is limited to one shared password (`APP_PASSWORD`) for the whole app. No individual accounts, roles or permission checks. The "Acting as" dropdown only labels audit events.
@@ -20,7 +20,7 @@ Act as a pragmatic full-stack developer. This is a quick MVP, so prefer the smal
 2. Build in this order, checking each step works before moving on:
    1. `lib/sla.js`: pure functions for due date, remaining time, indicator state, queue sorting and SGT formatting. Take the current time as a parameter so tests can control it.
    2. `lib/store.js`: load, save (temp file then rename), seed, ID counter and audit append.
-   3. `server.js`: REST endpoints for reference data (teams and people), tickets (list, create, get), status change, assignment change and audit. Validate input and return clear 400 errors.
+   3. `lib/server.js` (with `start.js` to run it): REST endpoints for reference data (teams and people), tickets (list, create, get), status change, assignment change and audit. Validate input and return clear 400 errors.
    4. `public/`: single page with the "Acting as" dropdown, New Ticket form, Queue with filters, a search box (summary and ticket ID) and live countdown, My Tickets, and the ticket detail panel with audit timeline.
    5. `test/`: automated tests for every acceptance test in the context.
    6. `README.md`: run, test and reset instructions.
